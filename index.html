@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Reading: Right or Wrong</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#101a2e;
+      --panel2:#0e1728;
+      --text:#eef3ff;
+      --muted:#a9b5d2;
+      --line:rgba(255,255,255,.12);
+
+      --good:#31d28b;
+      --bad:#ff4d6d;
+      --accent:#5aa8ff;
+
+      --shadow: 0 14px 40px rgba(0,0,0,.35);
+      --shadow2: 0 8px 18px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+     background:
+  url("images/bg.png") center/cover no-repeat fixed,
+  radial-gradient(1200px 700px at 20% 0%, rgba(90,168,255,.14), transparent 55%),
+  radial-gradient(900px 600px at 90% 15%, rgba(49,210,139,.10), transparent 60%),
+  radial-gradient(900px 700px at 50% 110%, rgba(255,77,109,.10), transparent 60%),
+  var(--bg);
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .app{
+      width:min(980px, 100%);
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 14px;
+      border:1px solid var(--line);
+      background: #000;
+      border-radius:18px;
+      box-shadow: var(--shadow2);
+    }
+
+    .crests{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .crest-slot{
+      width:56px;
+      height:56px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.26);
+      background: rgba(255,255,255,.04);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+
+    .crest-slot img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      display:block;
+      opacity:.95;
+    }
+
+    .crest-hint{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.15;
+      max-width:220px;
+    }
+
+    .stats{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+
+    .pill{
+      padding:10px 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      border-radius:999px;
+      font-weight:700;
+      letter-spacing:.2px;
+      display:flex;
+      gap:8px;
+      align-items:baseline;
+      white-space:nowrap;
+    }
+    .pill span{color:var(--muted); font-weight:600; font-size:12px;}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr;}
+      .stats{justify-content:flex-start;}
+    }
+
+    .card{
+  border:1px solid var(--line);
+  border-radius:22px;
+  background: #000; /* solid black */
+  box-shadow: var(--shadow);
+  overflow:hidden;
+}
+
+
+    .card-head{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      background: #000;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .title{
+      font-size:15px;
+      font-weight:800;
+      letter-spacing:.3px;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    label{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+
+    select, button{
+      font:inherit;
+    }
+
+   select{
+  background: #000;
+  color: var(--text);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 12px;
+  outline:none;
+  font-weight:700;
+}
+select option{
+  background:#000;
+  color: var(--text);
+}
+
+
+    select:focus{box-shadow: 0 0 0 3px rgba(90,168,255,.18);}
+
+    .big-area{
+      padding:20px 16px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      min-height:360px;
+    }
+
+    .word-box{
+      background: rgba(255,255,255,.045);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:18px;
+      padding:18px 16px;
+      display:grid;
+      place-items:center;
+    }
+	.word-box.idle{
+  /* Ravenclaw-inspired blue backing for the idle message */
+  background: linear-gradient(180deg, rgba(24, 72, 170, .98), rgba(10, 35, 88, .98));
+  border-color: rgba(90,168,255,.45);
+}
+
+    .word{
+      font-size: clamp(44px, 6.2vw, 78px);
+      font-weight: 900;
+      letter-spacing: .5px;
+      text-transform:none;
+      margin:0;
+      user-select:none;
+      text-align:center;
+      line-height:1.05;
+      text-shadow: 0 10px 26px rgba(0,0,0,.35);
+      transform: translateZ(0);
+    }
+
+    .sub{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .btn-row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+
+    .btn{
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:18px;
+      padding:14px 14px;
+      font-weight:900;
+      letter-spacing:.4px;
+      cursor:pointer;
+      user-select:none;
+      position:relative;
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+      transform: translateZ(0);
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      font-size: 20px;
+      min-height:58px;
+    }
+
+    .btn::before{
+      content:"";
+      position:absolute;
+      inset: 0;
+      background: radial-gradient(400px 120px at 30% 0%, rgba(255,255,255,.22), transparent 60%);
+      opacity:.7;
+      pointer-events:none;
+    }
+
+    .btn:active{ transform: translateY(2px) scale(.99); box-shadow: 0 10px 18px rgba(0,0,0,.35); filter: brightness(.98); }
+    .btn:focus{ outline:none; box-shadow: 0 0 0 3px rgba(90,168,255,.20), 0 14px 30px rgba(0,0,0,.35); }
+
+    .btn-good{
+  /* Slytherin-inspired: green + dark */
+  background: linear-gradient(180deg, rgba(26, 156, 99, .98), rgba(9, 66, 44, .98));
+  color: #fff;
+}
+    .btn-bad{
+  /* Gryffindor-inspired: red + deep */
+  background: linear-gradient(180deg, rgba(214, 33, 54, .98), rgba(102, 10, 22, .98));
+  color: #fff;
+}
+
+    .btn-secondary{
+  /* Hufflepuff-inspired: yellow + black */
+  background: linear-gradient(180deg, rgba(255, 204, 0, .98), rgba(204, 153, 0, .98));
+  border: 1px solid rgba(0,0,0,.55);
+  color: #0b1220;
+  box-shadow: 0 10px 18px rgba(0,0,0,.28);
+  border-radius:14px;
+  padding:10px 12px;
+  font-weight:900;
+  cursor:pointer;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn-secondary::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: radial-gradient(380px 120px at 30% 0%, rgba(255,255,255,.28), transparent 60%);
+  opacity:.8;
+  pointer-events:none;
+}
+.btn-secondary:active{ transform: translateY(1px); filter: brightness(.98); }
+.btn-secondary:focus{ outline:none; box-shadow: 0 0 0 3px rgba(255, 204, 0, .22), 0 10px 18px rgba(0,0,0,.28); }
+
+.action-buttons{ display:flex; gap:10px; flex-wrap:wrap; }
+.action-wrap{ display:flex; flex-direction:column; }
+
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .progress{
+      height:10px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(90,168,255,.9), rgba(49,210,139,.9));
+      transition: width .18s linear;
+    }
+
+    .log{
+      padding:0;
+      margin:0;
+      list-style:none;
+      max-height: 520px;
+      overflow:auto;
+    }
+
+    .log li{
+      padding:12px 14px;
+      border-bottom:1px solid rgba(255,255,255,.09);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-weight:800;
+      letter-spacing:.2px;
+      background: rgba(255,255,255,.02);
+      animation: pop .18s ease-out;
+    }
+
+    .log li:last-child{ border-bottom:none; }
+
+    .tag{
+      font-size:12px;
+      font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.92);
+    }
+
+    .ok{ color: rgba(49,210,139,.98); }
+    .no{ color: rgba(255,77,109,.98); }
+
+    .tag.ok{ background: rgba(49,210,139,.12); border-color: rgba(49,210,139,.30); }
+    .tag.no{ background: rgba(255,77,109,.12); border-color: rgba(255,77,109,.30); }
+
+    @keyframes pop{ from{ transform: translateY(4px); opacity:.0; } to{ transform: translateY(0); opacity:1; } }
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      padding:2px 6px;
+      border:1px solid rgba(255,255,255,.18);
+      border-bottom-color: rgba(255,255,255,.10);
+      border-radius:8px;
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      box-shadow: 0 3px 0 rgba(0,0,0,.22);
+    }
+
+    .disabled{
+      opacity:.55;
+      pointer-events:none;
+      filter:saturate(.85);
+    }
+
+    .flash{
+      animation: flash .14s ease-in;
+    }
+
+    @keyframes flash{ from{ transform: scale(.995); } to{ transform: scale(1); } }
+
+    .log::-webkit-scrollbar{ width:10px; }
+    .log::-webkit-scrollbar-thumb{ background: rgba(255,255,255,.12); border-radius:999px; border:2px solid transparent; background-clip: content-box; }
+    .log::-webkit-scrollbar-track{ background: transparent; }
+	
+	.action-buttons{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+/* Snow layer behind the game */
+.snow{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Make the game sit above snow */
+.app{ position: relative; z-index: 1; }
+
+.snow span{
+  position: absolute;
+  top: -10vh;
+  left: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: rgba(255,255,255,1);
+filter: blur(0px);
+box-shadow: 0 0 8px rgba(255,255,255,.35);
+  transform: translateX(var(--x));
+  animation: fall var(--d) linear infinite;
+}
+
+@keyframes fall{
+  to{ transform: translateX(var(--x)) translateY(120vh); }
+}
+
+  </style>
+</head>
+<body>
+
+<div class="snow" aria-hidden="true"></div>
+
+  <div class="app">
+
+    <div class="top">
+      <div class="crests" aria-label="Hogwarts crests placeholders">
+        <!-- ✅ PUT YOUR 4 CREST IMAGES HERE (src) -->
+        <!-- Example: <img src="images/gryffindor.png" alt="Gryffindor"> -->
+        <div class="crest-slot"><img alt="Gryffindor"  src="images/gryffindor.png"></div>
+<div class="crest-slot"><img alt="Slytherin"   src="images/slytherin.png"></div>
+<div class="crest-slot"><img alt="Hufflepuff"  src="images/hufflepuff.png"></div>
+<div class="crest-slot"><img alt="Ravenclaw"   src="images/ravenclaw.png"></div>
+
+      </div>
+
+      <div class="stats">
+        <div class="pill" id="scorePill">Score: <strong id="score">0</strong></div>
+        <div class="pill">Right: <strong id="rightCount">0</strong> <span>R</span></div>
+        <div class="pill">Wrong: <strong id="wrongCount">0</strong> <span>W</span></div>
+        <div class="pill">Time: <strong id="timeLeft">—</strong></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- GAME -->
+      <div class="card">
+        <div class="card-head">
+          <div class="title">Reading: Right or Wrong</div>
+          <div class="controls">
+            <div>
+              <label for="level">Level</label><br>
+              <select id="level">
+                <option value="easy">Easy (CVC)</option>
+                <option value="medium">Medium (magic e + qu + CVC)</option>
+                <option value="hard">Hard (ee/ie/oe/ue + all above)</option>
+				<option value="super">Super Hard (any decodable words)</option> 
+              </select>
+            </div>
+            <div>
+              <label for="duration">Time</label><br>
+              <select id="duration">
+                <option value="30">30 sec</option>
+                <option value="60" selected>60 sec</option>
+                <option value="90">90 sec</option>
+              </select>
+            </div>
+           <div>
+  <label>&nbsp;</label><br>
+  <div class="action-buttons">
+    <button class="btn-secondary" id="startBtn" type="button">Start</button>
+    <button class="btn-secondary" id="resetBtn" type="button">Reset</button>
+  </div>
+</div>
+
+          </div>
+        </div>
+
+        <div class="big-area">
+          <div class="word-box" id="wordBox">
+            <h1 class="word" id="word">Press Start</h1>
+          </div>
+
+          <div class="progress" aria-label="Time progress">
+            <div class="bar" id="bar"></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-good disabled" id="rightBtn" type="button" aria-label="Right">RIGHT</button>
+            <button class="btn btn-bad  disabled" id="wrongBtn" type="button" aria-label="Wrong">WRONG</button>
+          </div>
+
+          <div class="row">
+            <div class="sub" id="patternHint">Pattern: —</div>
+            <div class="hint">
+              Hotkeys:
+              <span class="kbd">R</span> Right,
+              <span class="kbd">W</span> Wrong,
+              <span class="kbd">Space</span> Start/Pause
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="card">
+        <div class="card-head">
+          <div class="title">Answer history</div>
+          <div class="hint">Words below: <span class="ok">green</span> — Right, <span class="no">red</span> — Wrong.</div>
+        </div>
+        <ul class="log" id="log" aria-label="Word list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================
+    // 1) WORD LISTS (only the required patterns)
+    // ============================
+
+    // Easy: one-syllable CVC (short vowels)
+    const WORDS_EASY = [
+      { w: "cat", p: "CVC (a)" },
+      { w: "map", p: "CVC (a)" },
+      { w: "bat", p: "CVC (a)" },
+      { w: "bed", p: "CVC (e)" },
+      { w: "pen", p: "CVC (e)" },
+      { w: "web", p: "CVC (e)" },
+      { w: "sit", p: "CVC (i)" },
+      { w: "pin", p: "CVC (i)" },
+      { w: "pig", p: "CVC (i)" },
+      { w: "hot", p: "CVC (o)" },
+      { w: "dog", p: "CVC (o)" },
+      { w: "box", p: "CVC (o)" },
+      { w: "sun", p: "CVC (u)" },
+      { w: "cup", p: "CVC (u)" },
+      { w: "bus", p: "CVC (u)" },
+      { w: "fox", p: "CVC (o)" },
+      { w: "cap", p: "CVC (a)" },
+      { w: "kid", p: "CVC (i)" },
+      { w: "hen", p: "CVC (e)" },
+      { w: "rug", p: "CVC (u)" },
+    ];
+
+    // Medium: magic _e (a_e, e_e, i_e, o_e, u_e) + qu + (plus Easy)
+    const WORDS_MEDIUM_ONLY = [
+      { w: "cake", p: "a_e" },
+      { w: "late", p: "a_e" },
+      { w: "game", p: "a_e" },
+      { w: "these", p: "e_e" },
+      { w: "theme", p: "e_e" },
+      { w: "here", p: "e_e" },
+      { w: "kite", p: "i_e" },
+      { w: "time", p: "i_e" },
+      { w: "five", p: "i_e" },
+      { w: "home", p: "o_e" },
+      { w: "rose", p: "o_e" },
+      { w: "bone", p: "o_e" },
+      { w: "cube", p: "u_e" },
+      { w: "tune", p: "u_e" },
+      { w: "cute", p: "u_e" },
+      { w: "quiz", p: "qu" },
+      { w: "quit", p: "qu" },
+      { w: "quill", p: "qu" },
+    ];
+
+    // Hard: ee, ie, oe, ue (plus Medium + Easy)
+    const WORDS_HARD_ONLY = [
+      { w: "seed", p: "ee" },
+      { w: "green", p: "ee" },
+      { w: "week", p: "ee" },
+      { w: "pie", p: "ie" },
+      { w: "tie", p: "ie" },
+      { w: "lie", p: "ie" },
+      { w: "toe", p: "oe" },
+      { w: "doe", p: "oe" },
+      { w: "roe", p: "oe" },
+      { w: "blue", p: "ue" },
+      { w: "true", p: "ue" },
+      { w: "glue", p: "ue" },
+    ];
+// Super Hard: mixed phonics (decodable only, no irregular/tricky words)
+const WORDS_SUPER = [
+  // digraphs
+  { w: "ship", p: "sh" }, { w: "wish", p: "sh" }, { w: "cash", p: "sh" },
+  { w: "chin", p: "ch" }, { w: "chat", p: "ch" }, { w: "chop", p: "ch" },
+  { w: "thin", p: "th" }, { w: "bath", p: "th" }, { w: "this", p: "th" },
+
+  // vowel teams (keep to common, readable ones)
+  { w: "rain", p: "ai" }, { w: "train", p: "ai" },
+  { w: "play", p: "ay" }, { w: "stay", p: "ay" },
+  { w: "boat", p: "oa" }, { w: "goat", p: "oa" },
+  { w: "seat", p: "ea" }, { w: "meat", p: "ea" },
+
+  // igh
+  { w: "light", p: "igh" }, { w: "night", p: "igh" },
+
+  // oo (long /uː/ only — avoid book/look)
+  { w: "moon", p: "oo" }, { w: "soon", p: "oo" },
+
+  // r-controlled (regular)
+  { w: "car", p: "ar" }, { w: "park", p: "ar" },
+  { w: "fork", p: "or" }, { w: "storm", p: "or" },
+
+  // common blends (still decodable)
+  { w: "stop", p: "st-" }, { w: "flag", p: "fl-" },
+  { w: "brush", p: "br-" }, { w: "clap", p: "cl-" },
+  
+  // aw / al / au / ou / wr / ph / kn
+{ w: "saw",   p: "aw" }, { w: "paw",   p: "aw" }, { w: "claw",  p: "aw" },
+
+{ w: "talk",  p: "al" }, { w: "walk",  p: "al" }, { w: "chalk", p: "al" },
+
+{ w: "haul",  p: "au" }, { w: "fault", p: "au" }, { w: "pause", p: "au" },
+
+{ w: "sound", p: "ou" }, { w: "round", p: "ou" }, { w: "cloud", p: "ou" },
+
+{ w: "wrap",  p: "wr" }, { w: "write", p: "wr" }, { w: "wrong", p: "wr" },
+
+{ w: "phone", p: "ph" }, { w: "photo", p: "ph" }, { w: "graph", p: "ph" },
+
+{ w: "knit",  p: "kn" }, { w: "knot",  p: "kn" }, { w: "kneel", p: "kn" }, { w: "knife", p: "kn" },
+];
+
+    const LEVELS = {
+      easy: { name: "Easy", words: WORDS_EASY },
+      medium: { name: "Medium", words: [...WORDS_EASY, ...WORDS_MEDIUM_ONLY] },
+      hard: { name: "Hard", words: [...WORDS_EASY, ...WORDS_MEDIUM_ONLY, ...WORDS_HARD_ONLY] },
+	  super: { name: "Super Hard", words: [...WORDS_EASY, ...WORDS_MEDIUM_ONLY, ...WORDS_HARD_ONLY, ...WORDS_SUPER] },
+
+    };
+
+    // ============================
+    // 2) STATE
+    // ============================
+    const els = {
+      level: document.getElementById('level'),
+      duration: document.getElementById('duration'),
+      startBtn: document.getElementById('startBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      rightBtn: document.getElementById('rightBtn'),
+      wrongBtn: document.getElementById('wrongBtn'),
+      word: document.getElementById('word'),
+      wordBox: document.getElementById('wordBox'),
+      patternHint: document.getElementById('patternHint'),
+      log: document.getElementById('log'),
+      score: document.getElementById('score'),
+      rightCount: document.getElementById('rightCount'),
+      wrongCount: document.getElementById('wrongCount'),
+      timeLeft: document.getElementById('timeLeft'),
+      bar: document.getElementById('bar'),
+    };
+
+    let running = false;
+    let paused = false;
+    let t = null;
+    let totalSeconds = 60;
+    let remaining = 60;
+
+    let current = null;      // {w,p}
+    let lastWord = "";
+
+    let score = 0;           // = number of RIGHT answers
+    let rightCount = 0;
+    let wrongCount = 0;
+
+    // ============================
+    // 3) HELPERS
+    // ============================
+    function setButtonsEnabled(on){
+      const cls = 'disabled';
+      els.rightBtn.classList.toggle(cls, !on);
+      els.wrongBtn.classList.toggle(cls, !on);
+    }
+
+    function fmtTime(s){
+      const mm = Math.floor(s/60);
+      const ss = s%60;
+      if (mm <= 0) return `${ss}s`;
+      return `${mm}:${String(ss).padStart(2,'0')}`;
+    }
+
+    function chooseNextWord(){
+      const pool = LEVELS[els.level.value].words;
+      if (!pool.length) return { w: "—", p: "—" };
+
+      // Try to avoid immediate repeats
+      let pick = pool[Math.floor(Math.random()*pool.length)];
+      for (let i=0; i<12 && pick.w === lastWord; i++){
+        pick = pool[Math.floor(Math.random()*pool.length)];
+      }
+
+      lastWord = pick.w;
+      return pick;
+    }
+
+    function showWord(obj){
+      current = obj;
+      els.wordBox.classList.remove('flash');
+      void els.wordBox.offsetWidth; // restart animation
+      els.word.textContent = obj.w;
+      els.patternHint.textContent = `Pattern: ${obj.p}`;
+      els.wordBox.classList.add('flash');
+    }
+
+    function addLogItem(word, ok){
+      const li = document.createElement('li');
+      li.className = ok ? 'ok' : 'no';
+
+      const left = document.createElement('div');
+      left.textContent = word;
+
+      const tag = document.createElement('div');
+      tag.className = `tag ${ok ? 'ok' : 'no'}`;
+      tag.textContent = ok ? 'RIGHT' : 'WRONG';
+
+      li.appendChild(left);
+      li.appendChild(tag);
+      els.log.prepend(li);
+    }
+
+    function updateStats(){
+      els.score.textContent = String(score);
+      els.rightCount.textContent = String(rightCount);
+      els.wrongCount.textContent = String(wrongCount);
+      els.timeLeft.textContent = running ? fmtTime(remaining) : '—';
+
+      const pct = totalSeconds > 0 ? ((totalSeconds - remaining) / totalSeconds) * 100 : 0;
+      els.bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }
+
+    function endGame(){
+      running = false;
+      paused = false;
+      clearInterval(t);
+      t = null;
+      setButtonsEnabled(false);
+      els.startBtn.textContent = 'Start';
+      els.word.textContent = "Time's up!";
+      els.patternHint.textContent = 'Pattern: —';
+      updateStats();
+    }
+
+    function tick(){
+      if (!running || paused) return;
+      remaining -= 1;
+      if (remaining <= 0){
+        remaining = 0;
+        updateStats();
+        endGame();
+        return;
+      }
+      updateStats();
+    }
+
+    // ============================
+    // 4) GAME CONTROL
+    // ============================
+    function startGame(){
+	els.wordBox.classList.remove('idle');
+      totalSeconds = Number(els.duration.value);
+      remaining = totalSeconds;
+      running = true;
+      paused = false;
+
+      // Reset on new start
+      score = 0;
+      rightCount = 0;
+      wrongCount = 0;
+      lastWord = "";
+      els.log.innerHTML = '';
+
+      setButtonsEnabled(true);
+      els.startBtn.textContent = 'Pause';
+
+      showWord(chooseNextWord());
+      updateStats();
+
+      clearInterval(t);
+      t = setInterval(tick, 1000);
+    }
+
+    function togglePause(){
+      if (!running){
+        startGame();
+        return;
+      }
+      paused = !paused;
+      els.startBtn.textContent = paused ? 'Resume' : 'Pause';
+      els.word.textContent = paused ? 'Paused' : (current?.w ?? '—');
+      updateStats();
+    }
+// Snowflakes (behind the game)
+const snow = document.querySelector('.snow');
+const FLAKES = 60;
+
+for(let i=0;i<FLAKES;i++){
+  const f = document.createElement('span');
+ const size = Math.random()*8 + 6;  // 6..14 px (крупнее)
+  const x = Math.random()*100;                 // 0..100 vw
+  const dur = Math.random()*8 + 7;             // 7..15 s
+  const delay = -Math.random()*dur;            // start mid-animation
+const opacity = Math.random()*0.35 + 0.65; // 0.65..1.0
+
+  f.style.setProperty('--s', size + 'px');
+  f.style.setProperty('--x', x + 'vw');
+  f.style.setProperty('--d', dur + 's');
+  f.style.setProperty('--o', opacity);
+
+  f.style.animationDelay = delay + 's';
+  snow.appendChild(f);
+}
+
+    function resetAll(){
+      running = false;
+      paused = false;
+      clearInterval(t);
+      t = null;
+
+      score = 0;
+      rightCount = 0;
+      wrongCount = 0;
+      lastWord = "";
+      current = null;
+
+      els.log.innerHTML = '';
+      els.word.textContent = 'Press Start';
+	  els.wordBox.classList.add('idle');
+      els.patternHint.textContent = 'Pattern: —';
+      els.startBtn.textContent = 'Start';
+      setButtonsEnabled(false);
+      els.bar.style.width = '0%';
+      els.timeLeft.textContent = '—';
+      updateStats();
+    }
+
+    function answer(ok){
+      if (!running || paused || !current) return;
+
+      addLogItem(current.w, ok);
+
+      if (ok){
+        rightCount += 1;
+        score += 1;
+      } else {
+        wrongCount += 1;
+      }
+
+      showWord(chooseNextWord());
+      updateStats();
+    }
+
+    // ============================
+    // 5) EVENTS
+    // ============================
+    els.startBtn.addEventListener('click', togglePause);
+    els.resetBtn.addEventListener('click', resetAll);
+    els.rightBtn.addEventListener('click', () => answer(true));
+    els.wrongBtn.addEventListener('click', () => answer(false));
+
+    // Keyboard
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space'){
+        e.preventDefault();
+        togglePause();
+      }
+      if (e.key.toLowerCase() === 'r') answer(true);
+      if (e.key.toLowerCase() === 'w') answer(false);
+    });
+
+    // IMPORTANT: no word preview on level change
+    // (Level change will only affect future words once the game is running.)
+
+    // Init
+    resetAll();
+  </script>
+</body>
+</html>
